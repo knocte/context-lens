@@ -671,6 +671,31 @@ if (parsedArgs.commandName === "analyze") {
     targetDirEnv: string | undefined,
     sessionTag?: string,
   ): string {
+    // Validate targetDirEnv if provided
+    if (targetDirEnv && targetDirEnv.length > 0) {
+      if (!fs.existsSync(targetDirEnv)) {
+        console.error(
+          `Error: PI_CODING_AGENT_DIR '${targetDirEnv}' does not exist.`,
+        );
+        process.exit(1);
+      }
+      try {
+        const stat = fs.statSync(targetDirEnv);
+        if (!stat.isDirectory()) {
+          console.error(
+            `Error: PI_CODING_AGENT_DIR '${targetDirEnv}' is a file, not a directory.`,
+          );
+          process.exit(1);
+        }
+      } catch (err: unknown) {
+        console.error(
+          `Error: failed to stat PI_CODING_AGENT_DIR '${targetDirEnv}':`,
+          err instanceof Error ? err.message : String(err),
+        );
+        process.exit(1);
+      }
+    }
+
     const dirPrefix =
       targetDirEnv && targetDirEnv.length > 0
         ? targetDirEnv
